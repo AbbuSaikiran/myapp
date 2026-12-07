@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sybrai.in/schemas/telemetry-envelope.v1.json",
+  "title": "SYBRAI CBIE Telemetry Envelope v1",
+  "description": "Versioned telemetry contract shared between endpoint collectors (Rust/C++ or lab collector) and the SYBRAI ingest server (PDR v1.2 Sections 5, 14, 15).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "tenantId",
+    "endpointId",
+    "hostname",
+    "assetCriticality",
+    "timestamp",
+    "nonce",
+    "agentVersion",
+    "agentCpuPct",
+    "agentRamMb",
+    "heartbeatMissedCount",
+    "tamperSignal",
+    "fileOps",
+    "preEncryption",
+    "process",
+    "staticPe",
+    "sequence"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0.0" },
+    "tenantId": { "type": "string", "minLength": 3, "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+    "endpointId": { "type": "string", "minLength": 2, "maxLength": 64 },
+    "hostname": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "assetCriticality": {
+      "type": "string",
+      "enum": ["standard", "server", "domain_controller", "database"]
+    },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "nonce": { "type": "string", "minLength": 8, "maxLength": 128 },
+    "agentVersion": { "type": "string", "minLength": 1, "maxLength": 32 },
+    "agentCpuPct": { "type": "number", "minimum": 0, "maximum": 100 },
+    "agentRamMb": { "type": "number", "minimum": 0, "maximum": 65536 },
+    "heartbeatMissedCount": { "type": "integer", "minimum": 0, "maximum": 10000 },
+    "tamperSignal": { "type": "boolean" },
+    "signature": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+    "rawFileContent": { "type": "string" },
+    "rawCommandLine": { "type": "string" },
+    "fileOps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "windowSec",
+        "writesPerWindow",
+        "renamesPerWindow",
+        "deletesPerWindow",
+        "distinctDirsTouched",
+        "distinctFilesTouched",
+        "distinctExtensions",
+        "newExtensionRatio",
+        "userDocDirRatio",
+        "writeBlockEntropyMean",
+        "writeBlockEntropyMax",
+        "entropyDeltaVsOriginal",
+        "readThenOverwriteRatio",
+        "fileSizeDeltaPattern",
+        "ransomNotePattern",
+        "decoyTouchFlag"
+      ],
+      "properties": {
+        "windowSec": { "type": "integer", "enum": [1, 5, 30, 300] },
+        "writesPerWindow": { "type": "integer", "minimum": 0 },
+        "renamesPerWindow": { "type": "integer", "minimum": 0 },
+        "deletesPerWindow": { "type": "integer", "minimum": 0 },
+        "distinctDirsTouched": { "type": "integer", "minimum": 0 },
+        "distinctFilesTouched": { "type": "integer", "minimum": 0 },
+        "distinctExtensions": { "type": "integer", "minimum": 0 },
+        "newExtensionRatio": { "type": "number", "minimum": 0, "maximum": 1 },
+        "userDocDirRatio": { "type": "number", "minimum": 0, "maximum": 1 },
+        "writeBlockEntropyMean": { "type": "number", "minimum": 0, "maximum": 8 },
+        "writeBlockEntropyMax": { "type": "number", "minimum": 0, "maximum": 8 },
+        "entropyDeltaVsOriginal": { "type": "number", "minimum": -8, "maximum": 8 },
+        "readThenOverwriteRatio": { "type": "number", "minimum": 0, "maximum": 1 },
+        "fileSizeDeltaPattern": {
+          "type": "string",
+          "enum": ["none", "header_prepend", "footer_append", "uniform_growth"]
+        },
+        "ransomNotePattern": { "type": "boolean" },
+        "decoyTouchFlag": { "type": "boolean" }
+      }
+    },
+    "preEncryption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shadowCopyDeletion",
+        "recoveryDisabling",
+        "securityToolTampering",
+        "logClearing",
+        "backupProcessKill"
+      ],
+      "properties": {
+        "shadowCopyDeletion": { "type": "boolean" },
+        "recoveryDisabling": { "type": "boolean" },
+        "securityToolTampering": { "type": "boolean" },
+        "logClearing": { "type": "boolean" },
+        "backupProcessKill": { "type": "boolean" }
+      }
+    },
+    "process": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "processName",
+        "processPath",
+        "parentProcessName",
+        "signed",
+        "integrityLevel",
+        "commandLineTokensHashed",
+        "injectionIndicator",
+        "processAgeSec",
+        "orgPrevalence",
+        "reputationScore",
+        "unseenOutboundHosts",
+        "cpuSpikeRatio",
+        "ioSpikeRatio"
+      ],
+      "properties": {
+        "processName": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "processPath": { "type": "string", "minLength": 1, "maxLength": 1024 },
+        "parentProcessName": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "signed": { "type": "boolean" },
+        "integrityLevel": { "type": "string", "enum": ["low", "medium", "high", "system"] },
+        "commandLineTokensHashed": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "type": "string", "maxLength": 128 }
+        },
+        "injectionIndicator": { "type": "boolean" },
+        "processAgeSec": { "type": "number", "minimum": 0 },
+        "orgPrevalence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "reputationScore": { "type": "number", "minimum": 0, "maximum": 1 },
+        "unseenOutboundHosts": { "type": "integer", "minimum": 0 },
+        "cpuSpikeRatio": { "type": "number", "minimum": 0 },
+        "ioSpikeRatio": { "type": "number", "minimum": 0 }
+      }
+    },
+    "staticPe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "highEntropySections",
+        "suspiciousImports",
+        "packedIndicator",
+        "hasValidSignature",
+        "stringAnomalyScore",
+        "byteEntropyHistogramPeak"
+      ],
+      "properties": {
+        "highEntropySections": { "type": "integer", "minimum": 0, "maximum": 96 },
+        "suspiciousImports": { "type": "integer", "minimum": 0, "maximum": 2000 },
+        "packedIndicator": { "type": "boolean" },
+        "hasValidSignature": { "type": "boolean" },
+        "stringAnomalyScore": { "type": "number", "minimum": 0, "maximum": 1 },
+        "byteEntropyHistogramPeak": { "type": "number", "minimum": 0, "maximum": 8 }
+      }
+    },
+    "sequence": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "targetType", "entropyBucket", "sizeBucket", "timeGapMs"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "file_open",
+              "file_read",
+              "file_write",
+              "file_rename",
+              "file_delete",
+              "decoy_touch",
+              "vss_command",
+              "log_clear",
+              "service_stop",
+              "remote_thread",
+              "outbound_connect"
+            ]
+          },
+          "targetType": {
+            "type": "string",
+            "enum": ["user_doc", "system", "decoy", "network_share", "shadow_copy", "security_log"]
+          },
+          "entropyBucket": { "type": "string", "enum": ["low", "medium", "high"] },
+          "sizeBucket": { "type": "string", "enum": ["small", "medium", "large"] },
+          "timeGapMs": { "type": "number", "minimum": 0 }
+        }
+      }
+    }
+  }
+}
